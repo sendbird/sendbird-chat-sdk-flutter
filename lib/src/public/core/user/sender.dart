@@ -3,6 +3,7 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/chat/chat.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/utils/json_converter.dart';
+import 'package:sendbird_chat_sdk/src/internal/main/utils/user_payload_fields.dart';
 import 'package:sendbird_chat_sdk/src/public/core/channel/base_channel/base_channel.dart';
 import 'package:sendbird_chat_sdk/src/public/core/channel/group_channel/group_channel.dart';
 import 'package:sendbird_chat_sdk/src/public/core/channel/open_channel/open_channel.dart';
@@ -65,8 +66,10 @@ class Sender extends User {
     if (json['guest_id'] != null) json['user_id'] = json['guest_id'];
     if (json['name'] != null) json['nickname'] = json['name'];
     if (json['image'] != null) json['profile_url'] = json['image'];
-    return _$SenderFromJson(json)
+    final sender = _$SenderFromJson(json)
       ..set(SendbirdChat().chat); // Set the singleton chat
+    UserPayloadFields.record(sender, json);
+    return sender;
   }
 
   factory Sender.fromJsonWithChat(Chat chat, Map<String, dynamic> json) {

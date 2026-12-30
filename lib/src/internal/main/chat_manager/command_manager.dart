@@ -19,6 +19,7 @@ import 'package:sendbird_chat_sdk/src/internal/main/model/reconnect_task.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/model/typing_status.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/model/unread_message_count_info.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/utils/json_converter.dart';
+import 'package:sendbird_chat_sdk/src/internal/main/utils/user_payload_fields.dart';
 import 'package:sendbird_chat_sdk/src/internal/network/websocket/command/command.dart';
 import 'package:sendbird_chat_sdk/src/internal/network/websocket/event/channel_event.dart';
 import 'package:sendbird_chat_sdk/src/internal/network/websocket/event/login_event.dart';
@@ -1203,12 +1204,36 @@ class CommandManager {
       final GroupChannel? groupChannel = _eitherGroupOrFeed(channel);
       if (groupChannel != null) {
         final invitees = event.invitees;
-        final inviter = event.inviter;
+        final eventInviter = event.inviter;
+        var inviter = eventInviter;
 
         if (groupChannel.isSuper) {
           groupChannel.updateMemberCounts(event);
-        } else if (inviter != null) {
-          groupChannel.addMember(inviter);
+        } else if (eventInviter != null) {
+          final member = groupChannel.members
+              .firstWhereOrNull((e) => e.userId == eventInviter.userId);
+          if (member != null) {
+            groupChannel.updateMember(eventInviter);
+            if (UserPayloadFields.carries(
+              eventInviter,
+              UserPayloadField.requireAuth,
+            )) {
+              member.requireAuth = eventInviter.requireAuth;
+              UserPayloadFields.markAssigned(
+                member,
+                const [UserPayloadField.requireAuth],
+              );
+            }
+            final inviterData = event.data['inviter'];
+            if (inviterData is Map && inviterData.containsKey('role')) {
+              member.role = eventInviter.role;
+            }
+            member.memberState = eventInviter.memberState;
+            groupChannel.addMember(member);
+            inviter = member;
+          } else {
+            groupChannel.addMember(eventInviter);
+          }
         }
 
         for (final member in invitees) {

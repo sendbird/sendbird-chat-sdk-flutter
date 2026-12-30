@@ -108,9 +108,7 @@ class CRootMessage {
   static Future<void> upsert(Chat chat, Isar isar, RootMessage message) async {
     await chat.dbManager.write(() async {
       // mentionedUsers
-      for (final user in message.mentionedUsers) {
-        await isar.cUsers.put(CUser.fromUser(user));
-      }
+      await CUser.putAllWithinTxn(isar, message.mentionedUsers);
     });
   }
 }
