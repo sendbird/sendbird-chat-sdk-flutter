@@ -95,7 +95,12 @@ extension GroupChannelExtensions on GroupChannel {
   void addMember(Member? newMember) {
     if (newMember == null) return;
 
-    removeMember(newMember.userId);
+    final member = removeMember(newMember.userId);
+    if (member != null &&
+        newMember.connectionStatus == UserConnectionStatus.notAvailable) {
+      newMember.connectionStatus = member.connectionStatus;
+      newMember.lastSeenAt ??= member.lastSeenAt;
+    }
     members.add(newMember);
     members.sort((a, b) => a.nickname.compareTo(b.nickname));
 
@@ -135,7 +140,41 @@ extension GroupChannelExtensions on GroupChannel {
     final index = members.indexWhere((e) => e.userId == user.userId);
     if (index != -1) {
       final member = members[index];
-      member.copyWith(user);
+      final carried = UserPayloadFields.carriedBy(user, const [
+        UserPayloadField.profileUrl,
+        UserPayloadField.isActive,
+        UserPayloadField.friendName,
+        UserPayloadField.friendDiscoveryKey,
+        UserPayloadField.metaData,
+      ]);
+
+      member.nickname = user.nickname;
+      if (carried.contains(UserPayloadField.profileUrl)) {
+        member.profileUrl = user.profileUrl;
+      }
+      if (carried.contains(UserPayloadField.isActive)) {
+        member.isActive = user.isActive;
+      }
+      if (carried.contains(UserPayloadField.friendName)) {
+        member.friendName = user.friendName;
+      }
+      if (carried.contains(UserPayloadField.friendDiscoveryKey)) {
+        member.friendDiscoveryKey = user.friendDiscoveryKey;
+      }
+      if (carried.contains(UserPayloadField.metaData)) {
+        member.metaData = user.metaData;
+      }
+      UserPayloadFields.markAssigned(member, carried);
+
+      if (user.connectionStatus != UserConnectionStatus.notAvailable) {
+        member.connectionStatus = user.connectionStatus;
+        member.lastSeenAt = user.lastSeenAt;
+      } else if (user.lastSeenAt != null) {
+        member.lastSeenAt = user.lastSeenAt;
+      }
+      if (user.preferredLanguages != null) {
+        member.preferredLanguages = user.preferredLanguages;
+      }
     }
   }
 

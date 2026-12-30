@@ -7,6 +7,7 @@ import 'package:json_annotation/json_annotation.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/chat/chat.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/logger/sendbird_logger.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/utils/json_converter.dart';
+import 'package:sendbird_chat_sdk/src/internal/main/utils/user_payload_fields.dart';
 import 'package:sendbird_chat_sdk/src/internal/network/http/http_client/request/user/user_meta_data/user_meta_data_create_request.dart';
 import 'package:sendbird_chat_sdk/src/internal/network/http/http_client/request/user/user_meta_data/user_meta_data_delete_request.dart';
 import 'package:sendbird_chat_sdk/src/internal/network/http/http_client/request/user/user_meta_data/user_meta_data_update_request.dart';
@@ -149,8 +150,10 @@ class User {
       bool isOnline = json['is_online'];
       json['connection_status'] = isOnline ? 'online' : 'offline';
     }
-    return _$UserFromJson(json)
+    final user = _$UserFromJson(json)
       ..set(SendbirdChat().chat); // Set the singleton chat
+    UserPayloadFields.record(user, json);
+    return user;
   }
 
   factory User.fromJsonWithChat(Chat chat, Map<String, dynamic> json) {

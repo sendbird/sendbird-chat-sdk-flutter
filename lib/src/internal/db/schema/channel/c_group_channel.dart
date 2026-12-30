@@ -227,20 +227,12 @@ class CGroupChannel extends CBaseChannel {
       await CBaseMessage.putWithinTxn(chat, isar, channel.lastMessage!);
     }
 
-    // members
-    for (final member in channel.members) {
-      await CUser.putWithinTxn(isar, member);
-    }
-
-    // creator
-    if (channel.creator != null) {
-      await CUser.putWithinTxn(isar, channel.creator!);
-    }
-
-    // inviter
-    if (channel.inviter != null) {
-      await CUser.putWithinTxn(isar, channel.inviter!);
-    }
+    // creator, inviter, members
+    await CUser.putAllWithinTxn(isar, [
+      if (channel.creator != null) channel.creator!,
+      if (channel.inviter != null) channel.inviter!,
+      ...channel.members,
+    ]);
 
     // lastPinnedMessage
     if (channel.lastPinnedMessage != null) {

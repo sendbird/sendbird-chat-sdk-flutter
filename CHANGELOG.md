@@ -1,3 +1,8 @@
+## v4.10.6 (Dec 30, 2026)
+
+### Improvements
+- Fixed group channel members losing `connectionStatus` and `lastSeenAt` when a message, a join event or an invitation is received
+
 ## v4.10.5 (Nov 11, 2026)
 
 ### Improvements

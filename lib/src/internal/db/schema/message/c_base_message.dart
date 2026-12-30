@@ -189,14 +189,12 @@ class CBaseMessage extends CRootMessage {
 
     // threadInfo
     if (message.threadInfo != null) {
-      for (final user in message.threadInfo!.mostRepliesUsers) {
-        await isar.cUsers.put(CUser.fromUser(user));
-      }
+      await CUser.putAllWithinTxn(isar, message.threadInfo!.mostRepliesUsers);
     }
 
     // sender
     if (message.sender != null) {
-      await isar.cUsers.put(CUser.fromUser(message.sender!));
+      await CUser.putWithinTxn(isar, message.sender!);
     }
   }
 }

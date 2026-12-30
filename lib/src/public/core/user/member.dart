@@ -3,6 +3,7 @@
 import 'package:json_annotation/json_annotation.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/chat/chat.dart';
 import 'package:sendbird_chat_sdk/src/internal/main/utils/json_converter.dart';
+import 'package:sendbird_chat_sdk/src/internal/main/utils/user_payload_fields.dart';
 import 'package:sendbird_chat_sdk/src/public/core/user/restricted_user.dart';
 import 'package:sendbird_chat_sdk/src/public/core/user/user.dart';
 import 'package:sendbird_chat_sdk/src/public/main/chat/sendbird_chat.dart';
@@ -74,6 +75,7 @@ class Member extends User {
     final member = _$MemberFromJson(json)
       ..set(SendbirdChat().chat); // Set the singleton chat
     member.restrictionInfo = RestrictionInfo.fromJson(json);
+    UserPayloadFields.record(member, json);
     return member;
   }
 
